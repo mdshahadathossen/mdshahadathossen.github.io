@@ -293,6 +293,17 @@
     .reveal{opacity:1;transform:none}
     .scan::after{display:none}
   }
+
+  /* ---- Research Vision (conceptual) ---- */
+  .vision-rq{font-family:var(--disp);font-size:16px;line-height:1.5;color:var(--ink);border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:0 0 14px}
+  .vision-note{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#7a5a1e;background:#fbf3e2;border:1px solid #ecd9b0;border-radius:8px;padding:8px 11px;margin-top:16px;line-height:1.5}
+  .vision-steps{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+  .vision-steps li{font-size:14px;color:var(--slate);line-height:1.5;padding-left:28px;position:relative}
+  .vision-steps li b{color:var(--ink);font-weight:600}
+  .vision-steps li span{position:absolute;left:0;top:1px;font-family:var(--mono);font-size:11px;color:var(--accent)}
+  .vision-fig{width:100%;display:block;background:#fff;border-bottom:1px solid var(--line)}
+  .proj-img-link{display:block;position:relative}
+  .proj-img-link::after{content:"▶  Launch interactive lab";position:absolute;left:14px;bottom:14px;font-family:var(--mono);font-size:12px;background:rgba(13,27,36,.82);color:#fff;padding:7px 11px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -304,6 +315,7 @@
     <div class="navlinks" id="navlinks">
       <a href="#about">About</a>
       <a href="#work">Work</a>
+      <a href="#vision">Vision</a>
       <a href="#gallery">Gallery</a>
       <a href="#demos">Videos</a>
       <a href="#pubs">Publications</a>
@@ -438,6 +450,55 @@
            To REMOVE a project, delete its whole <div class="proj reveal"> ... </div> block.
            (Project 02 is the special wide "feature" card with images + file buttons.)
       ============================================================ -->
+    </div>
+  </div>
+</section>
+
+<section id="vision">
+  <div class="wrap">
+    <div class="eyebrow reveal">Future Research · Proposed</div>
+    <h2 class="sec reveal">Research vision: multi-domain autonomy</h2>
+    <div class="proj-grid">
+      <div class="proj reveal proj-wide">
+        <a class="proj-img-link" href="lab/" target="_blank" rel="noopener" aria-label="Launch the interactive research lab (opens in a new tab)">
+          <img class="proj-img" src="images/research-lab-preview.jpg" alt="3D scene of an aerial, a ground, a surface and an underwater robot working around a river bridge" loading="lazy">
+        </a>
+        <div class="proj-body">
+          <div class="num">CONCEPT · INDEPENDENT RESEARCH VISION</div>
+          <h3>Intelligent and Resilient Multi-Domain Autonomous Robotic Systems</h3>
+          <p>Field-testing our autonomous vehicle taught me how often the assumptions behind autonomy
+          fail: GPS drops out, links go silent, hardware faults appear. My long-term goal is robot
+          teams (aerial, ground, surface and underwater) that keep making safe decisions when that
+          happens. A coordinator sets the mission, every robot keeps its own onboard autonomy, and
+          the team reconciles its plan when contact returns.</p>
+          <p class="vision-rq">How can heterogeneous robots across air, land, surface water and
+          underwater environments make reliable independent decisions while still cooperating under
+          localization, communication and environmental uncertainty?</p>
+          <div class="stack"><span>UAV</span><span>UGV</span><span>USV</span><span>AUV</span><span>GPS-denied navigation</span><span>Intermittent comms</span><span>Fault tolerance</span></div>
+          <div class="proj-actions">
+            <a class="proj-btn" href="lab/" target="_blank" rel="noopener">Launch interactive lab ↗</a>
+            <a class="proj-btn ghost" href="images/research-architecture.jpg" target="_blank" rel="noopener">View architecture ↗</a>
+          </div>
+          <div class="vision-note">Proposed research, not a built system. The lab is a scripted conceptual demonstration, not experimentally validated.</div>
+        </div>
+      </div>
+      <div class="proj reveal proj-feature">
+        <a href="images/research-architecture.jpg" target="_blank" rel="noopener" class="proj-figs" style="text-decoration:none">
+          <img class="fig-main" src="images/research-architecture.jpg" alt="Proposed five-layer architecture: human authority, mission, team, communication and onboard robot layers, with team operating modes" loading="lazy" style="max-height:none">
+        </a>
+        <div class="proj-body">
+          <div class="num">PROPOSED ROADMAP</div>
+          <h3>From one robot to a cross-domain team</h3>
+          <ul class="vision-steps">
+            <li><span>00</span><b>Completed:</b> CPS integration and field testing of a 1/5-scale autonomous vehicle; IEEE CCNC 2026 paper.</li>
+            <li><span>01</span><b>Confidence-aware autonomy:</b> one robot switches modes based on how well it knows its position.</li>
+            <li><span>02</span><b>Reconnecting cleanly:</b> robots merge their plans after a communication blackout.</li>
+            <li><span>03</span><b>Surface–underwater teamwork:</b> a surface vehicle supports an underwater robot's positioning and acoustic link.</li>
+            <li><span>04</span><b>Long term:</b> coordinated air, land, surface and underwater missions with people in charge of key decisions.</li>
+          </ul>
+          <div class="stack"><span>Simulation first</span><span>Then hardware</span><span>Then field trials</span></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
