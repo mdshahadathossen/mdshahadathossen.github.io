@@ -304,6 +304,9 @@
   .vision-fig{width:100%;display:block;background:#fff;border-bottom:1px solid var(--line)}
   .proj-img-link{display:block;position:relative}
   .proj-img-link::after{content:"▶  Launch interactive lab";position:absolute;left:14px;bottom:14px;font-family:var(--mono);font-size:12px;background:rgba(13,27,36,.82);color:#fff;padding:7px 11px;border-radius:6px}
+  .demo-link::after{content:"▶  Open planner demo"}
+  .proj-wide.proj-stack{grid-template-columns:1fr}
+  .proj-stack .proj-img{min-height:0;height:auto;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -497,6 +500,26 @@
             <li><span>04</span><b>Long term:</b> coordinated air, land, surface and underwater missions with people in charge of key decisions.</li>
           </ul>
           <div class="stack"><span>Simulation first</span><span>Then hardware</span><span>Then field trials</span></div>
+        </div>
+      </div>
+      <div class="proj reveal proj-wide proj-stack">
+        <a class="proj-img-link demo-link" href="lab/planner/" target="_blank" rel="noopener" aria-label="Open the planner comparison demo (opens in a new tab)">
+          <img class="proj-img" src="images/planner-demo-preview.jpg" alt="Side-by-side maps comparing a baseline planner and a resilience-aware planner for a team of aerial, ground, surface and underwater robots" loading="lazy">
+        </a>
+        <div class="proj-body">
+          <div class="num">FUTURE WORK · RESEARCH QUESTION RQ6</div>
+          <h3>Resilience-aware team planning: interactive demo</h3>
+          <p>Recent team planners match tasks to robots by capability and distance. My proposed
+          extension also checks how well each robot will know its position, whether it will keep
+          its link, and whether it has the energy to finish, and it adds support tasks such as a
+          surface vehicle giving an underwater robot acoustic positioning. The demo runs both
+          planners side by side on the same mission. You can switch on GPS loss, radio shadows,
+          strong currents or low battery, or run 100 random scenarios.</p>
+          <div class="stack"><span>Task allocation</span><span>Optimal assignment</span><span>Uncertainty-aware</span><span>Cross-domain support</span></div>
+          <div class="proj-actions">
+            <a class="proj-btn" href="lab/planner/" target="_blank" rel="noopener">Open the planner demo ↗</a>
+          </div>
+          <div class="vision-note">Simplified simulation that illustrates a research hypothesis. It is not a research result. The toy world models exactly the effects the proposed planner accounts for, so its advantage here is expected.</div>
         </div>
       </div>
     </div>

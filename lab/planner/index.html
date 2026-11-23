@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Future Work Demo · Resilience-Aware Team Planning (RQ6) · Md Shahadat Hossen</title>
+<style>
+:root{--navy:#10263D;--char:#20262D;--bg:#60758A;--white:#fff;--soft:#F3F6F8;--amber:#B88936;--fault:#A8443B;--ok:#3F7D5A;--line:#d7dee5;
+--uav:#3E7CB1;--ugvl:#6E8B3D;--ugvc:#8A6F3D;--usv:#2A8C86;--auv:#6B5BA8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--soft);color:var(--char);font-size:15px;line-height:1.5}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 22px}
+h1{margin:0;font-size:20px;color:var(--navy)}
+.sub{color:var(--bg);font-size:13.5px;margin-top:3px}
+.status{margin-top:10px;background:#fbf6ec;border:1px solid #e5d3b0;color:#6d5020;border-radius:8px;padding:8px 12px;font-size:13px}
+.status b{color:#5a3f10}
+main{max-width:1320px;margin:0 auto;padding:16px 22px 40px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+button,select{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:7px;padding:6px 11px;cursor:pointer}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+button:hover{border-color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+label.tg{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--navy);cursor:pointer}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--bg);font-size:13px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.duo{grid-template-columns:1fr}}
+.pane{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pane h2{margin:0;padding:10px 14px 2px;font-size:15px;color:var(--navy)}
+.pane .desc{padding:0 14px 8px;font-size:12.5px;color:var(--bg)}
+canvas{display:block;width:100%;height:auto;background:#e9efe6;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}
+.metrics div{background:#fff;padding:7px 10px}
+.metrics span{display:block;font-size:11.5px;color:var(--bg)}
+.metrics b{font-size:17px;color:var(--navy);font-variant-numeric:tabular-nums}
+.log{list-style:none;margin:0;padding:8px 14px 12px;font-size:12px;max-height:150px;overflow:auto}
+.log li{padding:2px 0;border-bottom:1px dashed #edf0f3}
+.log .t{color:var(--bg);font-variant-numeric:tabular-nums;margin-right:6px}
+.log .bad{color:var(--fault)}.log .good{color:var(--ok)}.log .warn{color:#7a5a1e}
+section.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:14px}
+section.card h2{margin:0 0 8px;font-size:16px;color:var(--navy)}
+table.batch{border-collapse:collapse;width:100%;font-size:13.5px}
+table.batch th,table.batch td{text-align:left;padding:6px 8px;border-bottom:1px solid #edf0f3;vertical-align:middle}
+table.batch td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;gap:3px;min-width:160px}
+.bars i{display:block;height:9px;border-radius:2px}
+.bars .b{background:#9aa8b5}.bars .p{background:var(--navy)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--char);margin:6px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.cols ul{margin:4px 0 0 18px;padding:0;font-size:13.5px}
+.cols li{margin-bottom:4px}
+.note{font-size:12.5px;color:var(--bg)}
+.prog{height:6px;background:#e7ebf0;border-radius:3px;overflow:hidden;margin-top:8px;display:none}
+.prog i{display:block;height:100%;background:var(--navy);width:0}
+footer{font-size:12px;color:var(--bg);padding:10px 22px 30px;max-width:1320px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Future work demo: resilience-aware team planning</h1>
+  <div class="sub">Intelligent and Resilient Multi-Domain Autonomous Robotic Systems · Md Shahadat Hossen · research question RQ6</div>
+  <div class="status"><b>What this is:</b> a small, simplified simulation that I wrote to illustrate a research hypothesis, not a research result. The task assignment, the feasibility checks and the robot rules really run. The world, sensors, drift, radio and batteries are deliberately simple models. No language model, real perception or real robots are involved, and nothing here has been validated experimentally.</div>
+</header>
+
+<main>
+  <div class="controls" role="group" aria-label="Simulation controls">
+    <button id="play" class="primary">❚❚ Pause</button>
+    <button id="restart">↺ Restart</button>
+    <button id="newScn">New random scenario</button>
+    <label class="tg">Speed <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select></label>
+    <label class="tg"><input type="checkbox" id="fGnss" checked> GPS-denied urban zone</label>
+    <label class="tg"><input type="checkbox" id="fShadow" checked> Radio-shadow zone</label>
+    <label class="tg"><input type="checkbox" id="fCurrent" checked> Strong underwater current</label>
+    <label class="tg"><input type="checkbox" id="fBatt"> UAV starts at low battery</label>
+    <span class="clock" id="clock">scenario #1 · t = 0 s</span>
+  </div>
+
+  <div class="duo">
+    <div class="pane">
+      <h2>Baseline planner</h2>
+      <div class="desc">Assigns each ready task to a capable robot by travel time, using an optimal one-to-one assignment. This is the assignment step of SPINE-HT-style planners. It reassigns a silent robot's task after 10 s.</div>
+      <canvas id="cvB" width="1000" height="600" aria-label="Baseline planner simulation map"></canvas>
+      <div class="metrics" id="mB"></div>
+      <ul class="log" id="logB" aria-live="polite"></ul>
+    </div>
+    <div class="pane">
+      <h2>Proposed: resilience-aware planner</h2>
+      <div class="desc">Same assignment step, plus checks on <b>predicted position uncertainty</b>, <b>link availability</b> and <b>energy</b>. It adds support tasks when needed (a USV acoustic aid for the AUV) and holds a silent robot's task for 45 s before reassigning it.</div>
+      <canvas id="cvP" width="1000" height="600" aria-label="Proposed planner simulation map"></canvas>
+      <div class="metrics" id="mP"></div>
+      <ul class="log" id="logP" aria-live="polite"></ul>
+    </div>
+  </div>
+
+  <div class="legend" aria-label="Map legend">
+    <span><i class="sw" style="background:#3E7CB1"></i>UAV</span>
+    <span><i class="sw" style="background:#6E8B3D"></i>UGV-A (LiDAR, slow drift)</span>
+    <span><i class="sw" style="background:#8A6F3D"></i>UGV-B (camera only, fast drift)</span>
+    <span><i class="sw" style="background:#2A8C86"></i>USV (surface, acoustic aid)</span>
+    <span><i class="sw" style="background:#6B5BA8"></i>AUV (underwater)</span>
+    <span><i class="sw" style="background:rgba(184,137,54,.35)"></i>GPS-denied zone</span>
+    <span><i class="sw" style="background:rgba(96,117,138,.35)"></i>Radio shadow</span>
+    <span>○ circle around a robot = position uncertainty (1σ)</span>
+    <span>dashed robot outline = no link to coordinator</span>
+  </div>
+
+  <section class="card">
+    <h2>Run many scenarios</h2>
+    <p class="note" style="margin:0 0 8px">Runs both planners on the same randomly generated scenarios, using the toggles above, and averages the results. Task positions and starting batteries vary between scenarios. Try it with every condition switched off as well: the two planners should then perform about the same.</p>
+    <button id="batch" class="primary">Run 100 scenarios</button>
+    <div class="prog" id="prog"><i></i></div>
+    <div id="batchOut" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <div class="cols">
+      <div>
+        <b>The mission</b> (post-storm assessment, 8 tasks with dependencies)
+        <ul>
+          <li>T1 aerial survey → unlocks T2 and T4</li>
+          <li>T2 inspect road blockage <i>inside the GPS-denied zone</i> (needs ≤ 2.5 m position accuracy)</li>
+          <li>T3 riverbank soil sample · T8 inspect embankment</li>
+          <li>T4 inspect culvert <i>inside the radio shadow</i></li>
+          <li>T5 inspect bridge pier <i>underwater</i> (≤ 4.5 m), where the AUV has no GPS → unlocks T7 overhead image of the pier</li>
+          <li>T6 surface water sample</li>
+        </ul>
+        <p class="note">In SPINE-HT this task graph comes from a language model. Here it's fixed, so that only the planner differs between the two runs.</p>
+      </div>
+      <div>
+        <b>What the proposed planner adds</b>
+        <ul>
+          <li><b>Uncertainty check:</b> predicts each robot's position uncertainty along its route and at the task, and rejects the assignment if it would exceed the task's accuracy or the robot's safety limit.</li>
+          <li><b>Cross-domain support:</b> if the AUV can't meet the accuracy alone, it creates an "acoustic aid" task for the USV and starts T5 only once the USV is in position. The USV also relays the AUV's result straight away; working alone, the AUV has to return to its dock to report.</li>
+          <li><b>Energy check:</b> a robot must have enough battery to reach the task, do it, and return with a 12% reserve.</li>
+          <li><b>Hold rule:</b> keeps a disconnected robot's task for 45 s instead of 10 s, to avoid duplicated work.</li>
+        </ul>
+        <p class="note">Both planners share the same onboard rules. A robot whose uncertainty passes its safety limit stops the task and moves back toward a position fix (a "safe fallback"). A robot below 15% battery returns home.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Assumptions and limitations (read before interpreting results)</h2>
+    <ul class="note" style="margin:0 0 0 18px;padding:0">
+      <li><b>The comparison favors the proposed planner by design.</b> The toy world only simulates the effects that the proposed planner accounts for: drift without GPS, radio shadows, an acoustic range and battery use. Its advantage here shows what the hypothesis predicts; it does not test the hypothesis. A real test needs a full robotics simulator and then hardware.</li>
+      <li>Robots are points moving in straight lines with constant speed. There are no obstacles, terrain, wind or currents.</li>
+      <li>Position uncertainty resets to its nominal value whenever a fix is available and otherwise grows linearly (UGV-A 0.05, UGV-B 0.35, AUV 0.08 m/s, tripled in a strong current). These rates are illustrative, not measured.</li>
+      <li>Links are on/off: off inside the radio shadow, and the AUV only has a link within 14 m of the USV or at its dock. There's no delay, packet loss or bandwidth model.</li>
+      <li>Batteries drain at a fixed rate per second, and recharge only at home.</li>
+      <li>A task succeeds if the robot's position uncertainty at the end of the task is within the task's accuracy requirement.</li>
+    </ul>
+  </section>
+</main>
+<footer>Planner structure inspired by published work on language-grounded heterogeneous team planning (SPINE-HT: Ravichandran et al., arXiv:2510.26915). The resilience-aware extensions are my proposed research (RQ6), not part of that work.</footer>
+
+<script>
+"use strict";
+/* ================= world ================= */
+const W = 100, H = 60, WATER_X = 64;
+const BASE = { x: 6, y: 30 }, DOCK = { x: 68, y: 54 };
+const CANYON = { x: 22, y: 6, w: 18, h: 20 };   // GPS-denied
+const SHADOW = { x: 28, y: 37, w: 22, h: 19 };  // radio shadow
+const ACOUSTIC_RANGE = 14;
+const HORIZON = 500, DT = 0.1;
+
+const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const ROBOT_DEFS = [
+  { id: "UAV",   label: "UAV",   color: "#3E7CB1", dom: "air",   speed: 3.0, caps: ["air_survey", "air_image"],      drift: 0,    nom: 1.0, limit: 99, drain: 0.45, home: { x: 6, y: 27 } },
+  { id: "UGV-A", label: "UGV-A", color: "#6E8B3D", dom: "land",  speed: 1.2, caps: ["ground_inspect", "ground_sample"], drift: 0.05, nom: 0.8, limit: 5,  drain: 0.12, home: { x: 8, y: 33 } },
+  { id: "UGV-B", label: "UGV-B", color: "#8A6F3D", dom: "land",  speed: 1.6, caps: ["ground_inspect", "ground_sample"], drift: 0.35, nom: 0.8, limit: 5,  drain: 0.12, home: { x: 8, y: 37 } },
+  { id: "USV",   label: "USV",   color: "#2A8C86", dom: "water", speed: 1.6, caps: ["surface_sample", "acoustic_aid"],  drift: 0,    nom: 1.0, limit: 99, drain: 0.08, home: { x: 67, y: 52 } },
+  { id: "AUV",   label: "AUV",   color: "#6B5BA8", dom: "under", speed: 1.0, caps: ["uw_inspect"],                     drift: 0.08, nom: 1.5, limit: 6,  drain: 0.12, home: { x: 70, y: 55 } },
+];
+const TASK_DEFS = [
+  { id: "T1", name: "Aerial survey",            cap: "air_survey",     x: 32, y: 30, j: 3, prec: 10,  dwell: 8, deps: [] },
+  { id: "T2", name: "Inspect road blockage",    cap: "ground_inspect", x: 31, y: 15, j: 2, prec: 2.5, dwell: 6, deps: ["T1"] },
+  { id: "T3", name: "Riverbank soil sample",    cap: "ground_sample",  x: 54, y: 22, j: 3, prec: 4,   dwell: 5, deps: [] },
+  { id: "T4", name: "Inspect culvert",          cap: "ground_inspect", x: 40, y: 48, j: 2, prec: 4,   dwell: 10, deps: ["T1"] },
+  { id: "T5", name: "Inspect pier (underwater)", cap: "uw_inspect",     x: 80, y: 30, j: 2, prec: 4.5,   dwell: 8, deps: [] },
+  { id: "T6", name: "Surface water sample",     cap: "surface_sample", x: 91, y: 10, j: 3, prec: 5,   dwell: 5, deps: [] },
+  { id: "T7", name: "Overhead image of pier",   cap: "air_image",      x: 80, y: 30, j: 0, prec: 8,   dwell: 4, deps: ["T5"] },
+  { id: "T8", name: "Inspect embankment",       cap: "ground_inspect", x: 15, y: 50, j: 3, prec: 4,   dwell: 5, deps: [] },
+];
+
+function makeScenario(seed, opts) {
+  const r = mulberry32(seed * 7919 + 13);
+  const tasks = TASK_DEFS.map(t => ({ ...t, x: t.x + (r() * 2 - 1) * t.j, y: t.y + (r() * 2 - 1) * t.j }));
+  const t7 = tasks.find(t => t.id === "T7"), t5 = tasks.find(t => t.id === "T5"); t7.x = t5.x; t7.y = t5.y;
+  const batt = {};
+  for (const d of ROBOT_DEFS) batt[d.id] = d.id === "UAV" ? (opts.lowBatt ? 35 : 55 + r() * 45) : 60 + r() * 40;
+  return { seed, tasks, batt, opts: { ...opts } };
+}
+
+/* ================= world physics (shared by both planners) ================= */
+const driftOf = (rb, world) => rb.def.drift * (rb.def.dom === "under" && world.opts.current ? 3 : 1); // strong current degrades DVL dead reckoning
+function hasFix(rb, p, world) {
+  if (rb.def.dom === "land") return !(world.opts.gnss && inRect(p, CANYON));
+  if (rb.def.dom === "under") return dist(p, DOCK) < 3 || world.robots.some(o => o.def.id === "USV" && o.state !== "lost" && dist(p, o.pos) <= ACOUSTIC_RANGE);
+  return true;
+}
+function hasLink(rb, p, world) {
+  if (rb.state === "lost") return false;
+  if (rb.def.dom === "under") return dist(p, DOCK) < 3 || world.robots.some(o => o.def.id === "USV" && o.state !== "lost" && dist(p, o.pos) <= ACOUSTIC_RANGE && hasLink(o, o.pos, world));
+  if (world.opts.shadow && inRect(p, SHADOW)) return false;
+  return true;
+}
+
+/* ================= Hungarian (min-cost assignment) ================= */
+function hungarian(cost) {
+  const n = cost.length, m = cost[0].length, N = Math.max(n, m), PAD = 1e5;
+  const a = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => (i < n && j < m) ? cost[i][j] : PAD));
+  const u = new Array(N + 1).fill(0), v = new Array(N + 1).fill(0), p = new Array(N + 1).fill(0), way = new Array(N + 1).fill(0);
+  for (let i = 1; i <= N; i++) {
+    p[0] = i; let j0 = 0; const minv = new Array(N + 1).fill(Infinity), used = new Array(N + 1).fill(false);
+    do {
+      used[j0] = true; const i0 = p[j0]; let delta = Infinity, j1 = 0;
+      for (let j = 1; j <= N; j++) if (!used[j]) {
+        const cur = a[i0 - 1][j - 1] - u[i0] - v[j];
+        if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+        if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+      }
+      for (let j = 0; j <= N; j++) { if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta; }
+      j0 = j1;
+    } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+  }
+  const ans = new Array(n).fill(-1);
+  for (let j = 1; j <= N; j++) if (p[j] && p[j] <= n && j <= m) ans[p[j] - 1] = j - 1;
+  return ans;
+}
+
+/* ================= simulation ================= */
+const INFEASIBLE = 1e6;
+
+class Sim {
+  constructor(scn, proposed) {
+    this.proposed = proposed; this.opts = scn.opts; this.t = 0; this.done = false; this.endTime = null;
+    this.tasks = scn.tasks.map(t => ({ ...t, status: "pending", robot: null, attempts: 0, assignedAt: 0, completions: 0, support: null }));
+    this.robots = ROBOT_DEFS.map(d => ({ def: d, pos: { ...d.home }, sigma: d.nom, battery: scn.batt[d.id], state: "idle", task: null, target: null, workLeft: 0, report: null, lastHeard: 0, linked: true }));
+    this.m = { failed: 0, duplicates: 0, fallbacks: 0, lost: 0, unsafeSeconds: 0 };
+    this.log = []; this.nextPlan = 0; this.version = 1;
+  }
+  L(msg, cls = "") { this.log.unshift({ t: this.t, msg, cls }); if (this.log.length > 80) this.log.pop(); }
+  task(id) { return this.tasks.find(t => t.id === id); }
+
+  /* --- predictions used only by the proposed planner --- */
+  predict(rb, task, supportPos) {
+    const from = rb.pos, to = task, d = dist(from, to), travel = d / rb.def.speed, K = Math.max(8, Math.ceil(travel / 0.5));
+    let s = rb.sigma, sMax = s;
+    const fixAt = p => {
+      if (rb.def.dom === "under") return dist(p, DOCK) < 3 || (supportPos && dist(p, supportPos) <= ACOUSTIC_RANGE) || this.robots.some(o => o.def.id === "USV" && o.state !== "lost" && dist(p, o.pos) <= ACOUSTIC_RANGE && o.state === "aiding");
+      return hasFix(rb, p, this);
+    };
+    for (let k = 1; k <= K; k++) {
+      const p = { x: from.x + (to.x - from.x) * k / K, y: from.y + (to.y - from.y) * k / K };
+      s = fixAt(p) ? rb.def.nom : s + driftOf(rb, this) * travel / K; sMax = Math.max(sMax, s);
+    }
+    const dwell = Number.isFinite(task.dwell) ? task.dwell : 30; // support tasks: plan for 30 s on station
+    if (!fixAt(to)) s += driftOf(rb, this) * dwell;
+    sMax = Math.max(sMax, s);
+    let shadowT = 0;
+    if (this.opts.shadow) for (let k = 1; k <= K; k++) { const p = { x: from.x + (to.x - from.x) * k / K, y: from.y + (to.y - from.y) * k / K }; if (inRect(p, SHADOW)) shadowT += travel / K; }
+    if (this.opts.shadow && inRect(to, SHADOW)) shadowT += dwell;
+    const energy = (travel + dwell + dist(to, rb.def.home) / rb.def.speed) * rb.def.drain + 12;
+    return { travel, sigmaAtTask: s, sigmaMax: sMax, shadowT, energy };
+  }
+
+  costFor(rb, task) {
+    if (!rb.def.caps.includes(task.cap)) return INFEASIBLE;
+    const travel = dist(rb.pos, task) / rb.def.speed;
+    if (!this.proposed) return travel;
+    const pr = this.predict(rb, task, task.support ? { x: task.x, y: task.y } : null); // aided tasks: the USV will be on station at the task
+    if (pr.sigmaAtTask > task.prec || pr.sigmaMax > rb.def.limit) return INFEASIBLE;
+    if (rb.battery < pr.energy) return INFEASIBLE;
+    return travel + 3 * Math.max(0, pr.sigmaAtTask - 0.5 * task.prec) + 0.5 * pr.shadowT;
+  }
+
+  ensureSupport(task) {
+    // proposed only: an underwater task that no robot can do alone gets an acoustic-aid support task for the USV
+    if (task.cap !== "uw_inspect" || task.support) return;
+    const auv = this.robots.find(r => r.def.id === "AUV");
+    const alone = this.predict(auv, task, null);
+    if (alone.sigmaAtTask <= task.prec && alone.sigmaMax <= auv.def.limit) return;
+    const id = "S" + task.id.slice(1);
+    this.tasks.push({ id, name: "Acoustic aid for " + task.id, cap: "acoustic_aid", x: task.x, y: task.y, j: 0, prec: 99, dwell: Infinity, deps: [], status: "ready", robot: null, attempts: 0, assignedAt: 0, completions: 0, support: null, supports: task.id });
+    task.support = id;
+    this.L(`Predicted AUV uncertainty at ${task.id} ≈ ${alone.sigmaAtTask.toFixed(1)} m > ${task.prec} m → created support task ${id} (USV acoustic aid)`, "warn");
+  }
+
+  plan() {
+    // release dependencies
+    for (const t of this.tasks) if (t.status === "pending" && t.deps.every(d => this.task(d).status === "done")) t.status = "ready";
+    if (this.proposed) for (const t of this.tasks) if (t.status === "ready") this.ensureSupport(t);
+    // proposed: an aided task is ready only once its support robot is on station
+    const ready = this.tasks.filter(t => t.status === "ready" && (!t.support || this.supportOnStation(t)));
+    let idle = this.robots.filter(r => r.state === "idle" && r.linked && !r.report);
+    if (this.proposed) {
+      // energy-aware: an idle robot that cannot afford any remaining task it is capable of goes to recharge now
+      const open = this.tasks.filter(t => t.status !== "done" && !t.supports);
+      for (const rb of idle) {
+        const mine = open.filter(t => rb.def.caps.includes(t.cap));
+        if (mine.length && rb.battery < 90 && mine.every(t => rb.battery < this.predict(rb, t, null).energy)) {
+          rb.state = "rtb"; rb.target = { ...rb.def.home };
+          this.L(`${rb.def.id} cannot afford its remaining tasks (battery ${rb.battery.toFixed(0)}%) → recharge first`, "warn");
+        }
+      }
+      idle = idle.filter(r => r.state === "idle");
+    }
+    if (!ready.length || !idle.length) return;
+    const C = idle.map(r => ready.map(t => this.costFor(r, t)));
+    const asg = hungarian(C);
+    asg.forEach((j, i) => {
+      if (j < 0 || C[i][j] >= INFEASIBLE) return;
+      const rb = idle[i], t = ready[j];
+      t.status = "assigned"; t.robot = rb.def.id; t.assignedAt = this.t;
+      rb.task = t.id; rb.state = "toTask"; rb.target = { x: t.x, y: t.y };
+      this.L(`${t.id} → ${rb.def.id}${this.proposed ? ` (pred. σ ${this.predict(rb, t, t.support ? { x: t.x, y: t.y } : null).sigmaAtTask.toFixed(1)} m)` : ""}`);
+    });
+  }
+  supportOnStation(t) { const s = this.task(t.support); if (!s || !s.robot) return false; const r = this.robots.find(o => o.def.id === s.robot); return r && r.state === "aiding"; }
+
+  coordinatorTimeouts() {
+    const hold = this.proposed ? 45 : 10;
+    for (const t of this.tasks) {
+      if (t.status !== "assigned") continue;
+      const rb = this.robots.find(r => r.def.id === t.robot);
+      if (!rb.linked && this.t - rb.lastHeard > hold) {
+        t.status = "ready"; t.robot = null;
+        this.L(`${rb.def.id} silent > ${hold} s → ${t.id} reassigned`, "warn");
+      }
+    }
+  }
+
+  deliver(rb) {
+    const r = rb.report; rb.report = null;
+    const t = this.task(r.task);
+    if (r.ok) {
+      t.completions++;
+      if (t.status === "done") { this.m.duplicates++; this.L(`${rb.def.id} reports ${t.id} done, but it was already done by another robot (duplicate work)`, "bad"); }
+      else {
+        t.status = "done"; t.robot = rb.def.id; this.version++; this.L(`${t.id} done by ${rb.def.id}`, "good");
+        // a second robot was dispatched to the same task after a silent-robot timeout: that effort was wasted
+        for (const o of this.robots) if (o !== rb && o.task === t.id && o.state !== "lost") {
+          this.m.duplicates++;
+          this.L(`${o.def.id} was also sent to ${t.id} (duplicate work), recalled`, "bad");
+          if (o.linked) { o.task = null; o.state = "idle"; o.target = null; }
+        }
+      }
+    } else {
+      this.m.failed++;
+      if (t.status === "assigned" && t.robot === rb.def.id) { t.status = "ready"; t.robot = null; }
+      t.attempts++;
+      this.L(`${t.id} failed by ${rb.def.id}: ${r.why}`, "bad");
+    }
+  }
+
+  step(dt) {
+    if (this.done) return;
+    this.t += dt;
+    for (const rb of this.robots) {
+      if (rb.state === "lost") continue;
+      const d = rb.def;
+      // --- motion ---
+      let moving = false;
+      if (rb.target && ["toTask", "fallback", "rtb", "report"].includes(rb.state)) {
+        const dx = rb.target.x - rb.pos.x, dy = rb.target.y - rb.pos.y, L = Math.hypot(dx, dy), stepLen = d.speed * dt * (rb.state === "fallback" ? 0.6 : 1);
+        if (L <= stepLen) { rb.pos = { ...rb.target }; } else { rb.pos = { x: rb.pos.x + dx / L * stepLen, y: rb.pos.y + dy / L * stepLen }; moving = true; }
+      }
+      // --- estimation ---
+      if (hasFix(rb, rb.pos, this)) rb.sigma += (d.nom - rb.sigma) * Math.min(1, dt * 1.5); else rb.sigma += driftOf(rb, this) * dt;
+      // --- energy ---
+      rb.battery -= d.drain * dt * (moving || rb.state === "working" || rb.state === "aiding" ? 1 : 0.3);
+      if (rb.state === "charging") rb.battery = Math.min(100, rb.battery + 3 * dt);
+      if (rb.battery <= 0) { rb.battery = 0; rb.state = "lost"; rb.linked = false; this.m.lost++; this.L(`${d.id} battery depleted: robot lost`, "bad"); continue; }
+      // --- link ---
+      rb.linked = hasLink(rb, rb.pos, this);
+      if (rb.linked) rb.lastHeard = this.t;
+      if (moving && rb.sigma > d.limit) this.m.unsafeSeconds += dt;
+
+      // --- onboard rules (identical for both planners) ---
+      const t = rb.task ? this.task(rb.task) : null;
+      if (rb.sigma > d.limit && !["fallback", "rtb", "charging"].includes(rb.state)) {
+        this.m.fallbacks++;
+        if (t && rb.state !== "aiding") rb.report = { task: t.id, ok: false, why: `position uncertainty ${rb.sigma.toFixed(1)} m > safety limit ${d.limit} m (safe fallback)` };
+        rb.task = null; rb.state = "fallback"; rb.target = this.fixPoint(rb);
+        this.L(`${d.id} safe fallback: σ ${rb.sigma.toFixed(1)} m > ${d.limit} m`, "bad");
+      }
+      if (rb.battery < 15 && !["rtb", "charging", "fallback"].includes(rb.state)) {
+        if (t && rb.state !== "idle") rb.report = { task: t.id, ok: false, why: "battery below 15%: returned home" };
+        if (t && t.supports) { t.status = "ready"; t.robot = null; }
+        rb.task = null; rb.state = "rtb"; rb.target = { ...d.home };
+        this.L(`${d.id} battery ${rb.battery.toFixed(0)}% → return home`, "warn");
+      }
+      switch (rb.state) {
+        case "toTask":
+          if (dist(rb.pos, rb.target) < 0.05) {
+            if (t.cap === "acoustic_aid") { rb.state = "aiding"; this.L(`${d.id} on station: acoustic aid for ${t.supports}`); }
+            else { rb.state = "working"; rb.workLeft = t.dwell; }
+          }
+          break;
+        case "working":
+          rb.workLeft -= dt;
+          if (rb.workLeft <= 0) {
+            const ok = rb.sigma <= t.prec;
+            rb.report = { task: t.id, ok, why: ok ? "" : `position uncertainty ${rb.sigma.toFixed(1)} m > required ${t.prec} m` };
+            rb.task = null; rb.state = "idle"; rb.target = null;
+          }
+          break;
+        case "aiding": {
+          const sup = this.task(t.supports);
+          if (sup.status === "done") { t.status = "done"; rb.task = null; rb.state = "idle"; this.L(`${d.id} released from acoustic aid`); }
+          break;
+        }
+        case "fallback":
+          if (hasFix(rb, rb.pos, this) && rb.sigma < d.limit * 0.6) { rb.state = "idle"; rb.target = null; }
+          else if (dist(rb.pos, rb.target) < 0.05) rb.target = this.fixPoint(rb);
+          break;
+        case "rtb":
+          if (dist(rb.pos, rb.target) < 0.05) { rb.state = "charging"; }
+          break;
+        case "charging":
+          if (rb.battery >= 99) { rb.state = "idle"; this.L(`${d.id} recharged`); }
+          break;
+      }
+      // disconnected robot with something to report heads to the nearest linked point
+      if (rb.report && !rb.linked && rb.state === "idle") { rb.state = "report"; rb.target = this.linkPoint(rb); }
+      if (rb.state === "report" && rb.linked) { rb.state = "idle"; rb.target = null; }
+      if (rb.report && rb.linked) this.deliver(rb);
+    }
+    if (this.t >= this.nextPlan) { this.coordinatorTimeouts(); this.plan(); this.nextPlan = this.t + 1; }
+    const main = this.tasks.filter(t => !t.supports);
+    if (main.every(t => t.status === "done")) { this.done = true; this.endTime = this.t; this.L(`Mission complete in ${this.t.toFixed(0)} s`, "good"); }
+    else if (this.t >= HORIZON) { this.done = true; this.endTime = null; this.L(`Time limit reached: ${main.filter(t => t.status === "done").length}/8 tasks done`, "bad"); }
+  }
+  fixPoint(rb) {
+    if (rb.def.dom === "under") return { ...DOCK };
+    if (rb.def.dom === "land" && inRect(rb.pos, CANYON)) {
+      const c = CANYON, p = rb.pos, opts = [{ x: c.x - 1.5, y: p.y }, { x: c.x + c.w + 1.5, y: p.y }, { x: p.x, y: c.y - 1.5 }, { x: p.x, y: c.y + c.h + 1.5 }].filter(q => q.x > 0 && q.y > 0 && q.x < WATER_X);
+      return opts.reduce((a, b) => dist(a, p) < dist(b, p) ? a : b);
+    }
+    return { ...rb.pos };
+  }
+  linkPoint(rb) {
+    if (rb.def.dom === "under") return { ...DOCK };
+    if (inRect(rb.pos, SHADOW)) { const s = SHADOW, p = rb.pos; const opts = [{ x: s.x - 1.5, y: p.y }, { x: s.x + s.w + 1.5, y: p.y }, { x: p.x, y: s.y - 1.5 }]; return opts.reduce((a, b) => dist(a, p) < dist(b, p) ? a : b); }
+    return { ...rb.def.home };
+  }
+  summary() {
+    const main = this.tasks.filter(t => !t.supports);
+    return { time: this.endTime ?? HORIZON, complete: this.endTime != null, tasks: main.filter(t => t.status === "done").length, failed: this.m.failed, duplicates: this.m.duplicates, fallbacks: this.m.fallbacks, lost: this.m.lost };
+  }
+}
+
+/* ================= rendering ================= */
+function draw(cv, sim) {
+  const ctx = cv.getContext("2d"), S = cv.width / W;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.scale(S, S);
+  ctx.fillStyle = "#e6ece1"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#cfe0ea"; ctx.fillRect(WATER_X, 0, W - WATER_X, H);
+  ctx.strokeStyle = "#9fbccc"; ctx.lineWidth = 0.15; ctx.beginPath(); ctx.moveTo(WATER_X, 0); ctx.lineTo(WATER_X, H); ctx.stroke();
+  const hatch = (r, col, label) => {
+    ctx.fillStyle = col; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); ctx.strokeStyle = "rgba(0,0,0,.08)"; ctx.lineWidth = 0.15;
+    for (let k = -r.h; k < r.w; k += 1.6) { ctx.beginPath(); ctx.moveTo(r.x + k, r.y + r.h); ctx.lineTo(r.x + k + r.h, r.y); ctx.stroke(); }
+    ctx.restore(); ctx.fillStyle = "#3b4652"; ctx.font = "1.9px Inter, sans-serif"; ctx.fillText(label, r.x + 0.6, r.y + 2.3);
+  };
+  if (sim.opts.gnss) hatch(CANYON, "rgba(184,137,54,.22)", "GPS-denied (urban canyon)");
+  if (sim.opts.shadow) hatch(SHADOW, "rgba(96,117,138,.22)", "Radio shadow");
+  ctx.fillStyle = "#3d5a73"; ctx.font = "1.9px Inter, sans-serif"; ctx.fillText("River / estuary", WATER_X + 1, 3);
+  // base & dock
+  ctx.fillStyle = "#10263D"; ctx.fillRect(BASE.x - 1.6, BASE.y - 1.2, 3.2, 2.4); ctx.fillStyle = "#10263D"; ctx.font = "1.8px Inter, sans-serif"; ctx.fillText("Coordinator", BASE.x - 4, BASE.y - 2);
+  ctx.fillStyle = "#2a4b60"; ctx.fillRect(DOCK.x - 1.5, DOCK.y - 0.6, 3, 1.2); ctx.fillText("Dock", DOCK.x + 2, DOCK.y + 0.5);
+  // acoustic range of USV
+  const usv = sim.robots.find(r => r.def.id === "USV");
+  if (usv.state !== "lost") { ctx.setLineDash([0.8, 0.8]); ctx.strokeStyle = "rgba(107,91,168,.55)"; ctx.lineWidth = 0.15; ctx.beginPath(); ctx.arc(usv.pos.x, usv.pos.y, ACOUSTIC_RANGE, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+  // tasks
+  for (const t of sim.tasks) {
+    if (t.supports) continue;
+    const col = t.status === "done" ? "#3F7D5A" : t.status === "assigned" ? "#3E7CB1" : t.status === "ready" ? "#10263D" : "#9aa3ad";
+    ctx.beginPath(); ctx.arc(t.x, t.y, 1.7, 0, Math.PI * 2); ctx.fillStyle = t.status === "done" ? col : "#fff"; ctx.fill(); ctx.lineWidth = 0.25; ctx.strokeStyle = col; ctx.stroke();
+    ctx.fillStyle = t.status === "done" ? "#fff" : col; ctx.font = "bold 1.5px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText(t.id, t.x, t.y + 0.55);
+    if (t.id === "T7") { ctx.fillStyle = col; ctx.fillText("T7", t.x + 3, t.y - 1.8); }
+    if (t.attempts) { ctx.fillStyle = "#A8443B"; ctx.font = "bold 1.4px Inter, sans-serif"; ctx.fillText("✕" + t.attempts, t.x, t.y + 3.2); }
+    ctx.textAlign = "left";
+  }
+  // robots
+  for (const rb of sim.robots) {
+    const c = rb.def.color, p = rb.pos;
+    if (rb.target && rb.state !== "idle") { ctx.strokeStyle = c; ctx.globalAlpha = 0.45; ctx.lineWidth = 0.15; ctx.setLineDash([0.5, 0.5]); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(rb.target.x, rb.target.y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+    const r = Math.max(0.6, rb.sigma * 0.5);
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = rb.sigma > rb.def.limit * 0.6 ? "rgba(184,137,54,.18)" : hexA(c, 0.12); ctx.fill();
+    ctx.lineWidth = 0.12; ctx.strokeStyle = rb.sigma > rb.def.limit * 0.6 ? "#B88936" : c; ctx.stroke();
+    ctx.beginPath();
+    if (rb.def.dom === "air") { ctx.moveTo(p.x, p.y - 1); ctx.lineTo(p.x + 1, p.y + 0.8); ctx.lineTo(p.x - 1, p.y + 0.8); ctx.closePath(); }
+    else if (rb.def.dom === "under") { ctx.ellipse(p.x, p.y, 1.2, 0.55, 0, 0, Math.PI * 2); }
+    else if (rb.def.dom === "water") { ctx.moveTo(p.x - 1.1, p.y - 0.6); ctx.lineTo(p.x + 1.1, p.y - 0.6); ctx.lineTo(p.x + 0.7, p.y + 0.6); ctx.lineTo(p.x - 0.7, p.y + 0.6); ctx.closePath(); }
+    else { ctx.rect(p.x - 0.9, p.y - 0.65, 1.8, 1.3); }
+    ctx.fillStyle = rb.state === "lost" ? "#9aa3ad" : c; ctx.fill();
+    ctx.lineWidth = 0.18; ctx.strokeStyle = "#fff"; if (!rb.linked) { ctx.setLineDash([0.35, 0.3]); ctx.strokeStyle = "#A8443B"; } ctx.stroke(); ctx.setLineDash([]);
+    const below = rb.def.dom === "under"; // AUV labels go underneath so they don't collide with the USV above it
+    const lx = p.x + 1.5, ly1 = below ? p.y + 2.6 : p.y - 1.0, ly2 = below ? p.y + 4.4 : p.y + 0.8;
+    ctx.font = "bold 1.7px Inter, sans-serif"; ctx.fillStyle = "#20262D";
+    const tag = rb.state === "lost" ? " lost" : rb.state === "fallback" ? " SAFE" : rb.state === "aiding" ? " aid" : rb.state === "charging" ? " chg" : "";
+    ctx.fillText(rb.def.label + tag, lx, ly1);
+    ctx.font = "1.4px Inter, sans-serif"; ctx.fillStyle = "#4a5866";
+    ctx.fillText(`σ ${rb.sigma.toFixed(1)}m · ${rb.battery.toFixed(0)}%`, lx, ly2);
+  }
+}
+function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+
+function renderPanel(sim, mId, logId) {
+  const s = sim.summary();
+  document.getElementById(mId).innerHTML = [
+    ["Tasks done", `${s.tasks}/8`], ["Mission time", s.complete ? `${s.time.toFixed(0)} s` : `${sim.t.toFixed(0)} s${sim.done ? " (limit)" : ""}`], ["Failed attempts", s.failed],
+    ["Duplicate work", s.duplicates], ["Safe fallbacks", s.fallbacks], ["Robots lost", s.lost],
+  ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+  document.getElementById(logId).innerHTML = sim.log.slice(0, 14).map(l => `<li class="${l.cls}"><span class="t">${l.t.toFixed(0)}s</span>${l.msg}</li>`).join("");
+}
+
+/* ================= app ================= */
+const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seed = 1, playing = !reduced, speed = 4, simB, simP;
+const opts = () => ({ gnss: $("fGnss").checked, shadow: $("fShadow").checked, current: $("fCurrent").checked, lowBatt: $("fBatt").checked });
+function reset() { const scn = makeScenario(seed, opts()); simB = new Sim(scn, false); simP = new Sim(scn, true); redraw(); }
+function redraw() {
+  draw($("cvB"), simB); draw($("cvP"), simP); renderPanel(simB, "mB", "logB"); renderPanel(simP, "mP", "logP");
+  $("clock").textContent = `scenario #${seed} · t = ${simB.t.toFixed(0)} s`;
+}
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "❚❚ Pause" : "▶ Play"; };
+$("restart").onclick = () => reset();
+$("newScn").onclick = () => { seed = 1 + Math.floor(Math.random() * 9999); reset(); };
+$("speed").onchange = e => speed = +e.target.value;
+["fGnss", "fShadow", "fCurrent", "fBatt"].forEach(id => $(id).onchange = reset);
+$("play").textContent = playing ? "❚❚ Pause" : "▶ Play";
+
+let last = performance.now(), acc = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (playing && !(simB.done && simP.done)) {
+    let n = Math.round(dt * speed / DT);
+    for (let i = 0; i < n; i++) { simB.step(DT); simP.step(DT); }
+  }
+  acc += dt; if (acc > 0.06) { acc = 0; redraw(); }
+  requestAnimationFrame(loop);
+}
+
+/* ================= batch ================= */
+function runOne(scn, proposed) { const s = new Sim(scn, proposed); while (!s.done) s.step(DT); return s.summary(); }
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1)); };
+function batch(N, o, onProgress) {
+  const res = { B: [], P: [] };
+  for (let i = 0; i < N; i++) { const scn = makeScenario(1000 + i, o); res.B.push(runOne(scn, false)); res.P.push(runOne(scn, true)); onProgress && onProgress(i + 1); }
+  return res;
+}
+window.__sim = { Sim, makeScenario, batch, hungarian, runOne }; // exposed for automated tests
+
+$("batch").onclick = () => {
+  const N = 100, o = opts(), out = { B: [], P: [] }; let i = 0;
+  $("prog").style.display = "block"; $("batch").disabled = true; $("batchOut").innerHTML = "";
+  const chunk = () => {
+    const end = Math.min(N, i + 5);
+    for (; i < end; i++) { const scn = makeScenario(1000 + i, o); out.B.push(runOne(scn, false)); out.P.push(runOne(scn, true)); }
+    $("prog").firstElementChild.style.width = (i / N * 100) + "%";
+    if (i < N) setTimeout(chunk, 0); else { $("batch").disabled = false; $("prog").style.display = "none"; showBatch(out, N, o); }
+  };
+  chunk();
+};
+function showBatch(r, N, o) {
+  const rows = [
+    ["Missions completed", x => x.complete ? 100 : 0, "%", true],
+    ["Tasks done (of 8)", x => x.tasks, "", true],
+    ["Mission time (s; 500 = not finished)", x => x.time, "", false],
+    ["Failed task attempts", x => x.failed, "", false],
+    ["Duplicate work", x => x.duplicates, "", false],
+    ["Safe-fallback events", x => x.fallbacks, "", false],
+    ["Robots lost (battery)", x => x.lost, "", false],
+  ];
+  const html = rows.map(([name, f, unit, higherBetter]) => {
+    const b = r.B.map(f), p = r.P.map(f), mb = mean(b), mp = mean(p), mx = Math.max(mb, mp, 1e-9);
+    return `<tr><td>${name}<div class="note">${higherBetter ? "higher is better" : "lower is better"}</div></td>
+      <td class="n">${mb.toFixed(1)}${unit} <span class="note">± ${sd(b).toFixed(1)}</span></td>
+      <td class="n"><b>${mp.toFixed(1)}${unit}</b> <span class="note">± ${sd(p).toFixed(1)}</span></td>
+      <td><div class="bars"><i class="b" style="width:${mb / mx * 100}%"></i><i class="p" style="width:${mp / mx * 100}%"></i></div></td></tr>`;
+  }).join("");
+  $("batchOut").innerHTML = `<table class="batch"><thead><tr><th>Metric (mean ± sd over ${N} scenarios)</th><th>Baseline</th><th>Proposed</th><th><span class="sw" style="background:#9aa8b5"></span> baseline <span class="sw" style="background:#10263D"></span> proposed</th></tr></thead><tbody>${html}</tbody></table>
+  <p class="note">Settings: GPS-denied zone ${o.gnss ? "on" : "off"} · radio shadow ${o.shadow ? "on" : "off"} · strong current ${o.current ? "on" : "off"} · UAV low battery ${o.lowBatt ? "on" : "off"}. These are outputs of the toy model on this page, which was built around the very effects the proposed planner accounts for. They show what the RQ6 hypothesis predicts; they are not evidence for it.</p>`;
+}
+
+reset(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
